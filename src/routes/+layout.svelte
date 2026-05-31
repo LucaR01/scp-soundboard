@@ -32,10 +32,6 @@
         return () => window.removeEventListener('keydown', onKey)*/
         initShortcuts()
     })
-
-    const scpSection = sections.find(s => s.id === 'scp')!
-    const mtfSection = sections.find(s => s.id === 'mtf')!
-    const chaosSection = sections.find(s => s.id === 'chaos')!
 </script>
 
 <div class="layout">

@@ -1,28 +1,38 @@
 <script lang="ts">
     import * as m from '../../paraglide/messages.js';
+    import type {Section} from "$lib/types/sounds";
+
+    const { section }: { section: Section} = $props()
+
+    let playingKey = $state<string | null>(null)
+    let playTimer: ReturnType<typeof setTimeout> | null = null
+
+    async function play(key: string, subtitle: string) {
+        //TODO:
+    }
 </script>
 
 <div class="notice" role="alert">
-    <i class="ti ti-alert-triangle" aria-hidden="true"></i> <!-- TODO: Add style -->
-    <span>Copyright</span> <!-- TODO: Use variable -->
+    <i class="ti ti-alert-triangle" style="font-size:14px;flex-shrink:0;margin-top:1px" aria-hidden="true"></i>
+    <span>Copyright</span> <!-- TODO: Use paraglide -->
 </div>
 
 <div class="panel">
     <div class="sec-label">
-        <span>(Section Header)</span> <!-- TODO: Use variable -->
+        <span>{section.headerKey}</span>
         <div class="rule"></div>
     </div>
 
-    <!-- TODO: Remove undefined and implement functions -->
     <div class="grid">
-        <!-- TODO: Use {#each sound} -->
-        <button class="sbtn " class:playing={undefined} onclick={() => {}} aria-pressed={undefined} aria-label="(Label)">
+        {#each section.sounds as sound (sound.key)}
+        <button class="sbtn " class:playing={playingKey === sound.key} onclick={() => play(sound.key, sound.subtitle)} aria-pressed={playingKey === sound.key} aria-label="{sound.label} — {sound.description}">
             <span class="lbl">
-                <i class="ti {undefined}" aria-hidden="true"></i>
-                (Sound Label) <!-- TODO: Use variable -->
+                <i class="ti {sound.icon}" style="font-size: 13px" aria-hidden="true"></i>
+                {sound.label}
             </span>
-            <span class="desc">(Sound Description)</span> <!-- TODO: Use variable -->
+            <span class="desc">{sound.description}</span>
         </button>
+        {/each}
     </div>
 </div>
 

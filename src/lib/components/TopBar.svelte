@@ -1,11 +1,14 @@
 <script lang="ts">
 
     import * as m from '$src/paraglide/messages.js';
-    function setLanguage() {
+    import { app } from '$lib/stores/state.svelte';
+    import {Language} from "$lib/stores/state.svelte";
+    import {setLocale} from "$src/paraglide/runtime";
 
+    function setLanguage(language: Language) {
+        setLocale(language)
+        app.setLanguage(language)
     }
-
-
 </script>
 
 <header class="topbar">
@@ -18,8 +21,8 @@
     </div>
 
     <div class="controls">
-        <button class="pill" class:active={false} onclick={() => setLanguage()}>EN</button>
-        <button class="pill" class:active={false} onclick={() => setLanguage()}>IT</button>
+        <button class="pill" class:active={app.language === Language.English} onclick={() => setLanguage(Language.English)} aria-label="Switch to English">EN</button>
+        <button class="pill" class:active={app.language === Language.Italian} onclick={() => setLanguage(Language.Italian)} aria-label="Passa all'italiano">IT</button>
     </div>
 </header>
 

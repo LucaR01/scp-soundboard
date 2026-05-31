@@ -14,8 +14,8 @@ export enum Theme {
 }
 
 export enum Language {
-    English = 'English',
-    Italian = 'Italian'
+    English = 'en',
+    Italian = 'it'
 }
 
 class SubtitleState {

@@ -1,15 +1,26 @@
 <script lang="ts">
-    //TODO: TABS
+    import {app, Tab} from "$lib/stores/state.svelte";
+
+    type tabDef = { id: Tab; icon: string; labelKey: string; accent: string } //TODO: Add missing one
+
+    const TABS: tabDef[] = [
+        { id: Tab.Scp, icon: 'ti-alert-hexagon', labelKey: 'scp', accent: 'accent-scp'},
+        { id: Tab.Mtf, icon: 'ti-shield-half', labelKey: 'mtf', accent: 'accent-mtf'},
+        { id: Tab.Chaos, icon: 'ti-flame', labelKey: 'chaos', accent: 'accent-chaos'},
+        { id: Tab.Cassie, icon: 'ti-wave-square', labelKey: 'cassie', accent: 'accent-cassie'},
+        { id: Tab.Intercom, icon: 'ti-microphone', labelKey: 'intercom', accent: 'accent-intercom'},
+        { id: Tab.Settings, icon: 'ti-adjustments-horizontal', labelKey: 'settings', accent: ''},
+    ]
 </script>
 
 <!-- TODO: Uncomment, remove undefined and implement functions -->
 <nav class="tabs" role="tablist" aria-label="Sections">
-    <!-- {#each TABS as tab} --> <!-- TODO: uncomment -->
-        <button class="tab {undefined}" class:active={undefined} onclick={() => undefined} role="tab" aria-selected={undefined} aria-controls="panel {undefined}">
-            <i class="ti {undefined}" aria-hidden="true"></i>
-
+    {#each TABS as tab}
+        <button class="tab {tab.accent}" class:active={app.activeTab === tab.id} onclick={() => app.setTab(tab.id)} role="tab" aria-selected={app.activeTab === tab.id} aria-controls="panel-{tab.id}">
+            <i class="ti {tab.icon}" aria-hidden="true"></i>
+            {tab.labelKey}
         </button>
-    <!-- {/each} --> <!-- TODO: uncomment -->
+    {/each}
 </nav>
 
 <style>
