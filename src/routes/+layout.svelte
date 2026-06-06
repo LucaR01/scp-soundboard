@@ -2,10 +2,8 @@
 
     import TopBar from "$lib/components/TopBar.svelte"
     import TabBar from "$lib/components/TabBar.svelte"
-    import SoundPanel from "$lib/components/SoundPanel.svelte"
     import SubtitleBar from "$lib/components/SubtitleBar.svelte"
     import {app, Tab} from "$lib/stores/state.svelte"
-    import { sections } from '$lib/types/sounds'
     import {initShortcuts} from "$lib/utils/shortcuts";
 
     let { children } = $props()
@@ -16,22 +14,7 @@
         document.documentElement.setAttribute('data-theme', theme)
     })
 
-    $effect(() => {
-        /*function onKey(e: KeyboardEvent) { //TODO: Remove, use function instead
-            const tag = (e.target as HTMLElement).tagName.toLowerCase()
-            if (tag === 'textarea' || tag === 'input') return
-
-            if (e.key === '' || e.key === 'Escape') {
-                e.preventDefault()
-                app.subtitle.clear()
-                return
-            }
-        }
-
-        window.addEventListener('keydown', onKey)
-        return () => window.removeEventListener('keydown', onKey)*/
-        initShortcuts()
-    })
+    $effect(initShortcuts)
 </script>
 
 <div class="layout">

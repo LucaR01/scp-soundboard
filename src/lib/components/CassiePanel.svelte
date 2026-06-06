@@ -1,7 +1,37 @@
 <script lang="ts">
 
-    let inputText = $state('');
+    import {app} from "$lib/stores/state.svelte";
+    import {cassieSpeak} from "$lib/utils/commands";
 
+    let inputText = $state('');
+    let loading = $state(false)
+
+    function setPreset(text: string) {
+        inputText = text
+    }
+
+    async function playCassie() {
+        const text = inputText.trim()
+        if (!text || loading) return
+
+        loading = true
+        app.subtitle.show('C.A.S.S.I.E: ' + text.toUpperCase(), 8000)
+
+        try {
+            await cassieSpeak(text, app.volume / 100)
+        } catch (err) {
+            console.warn('[CassiePanel] cassie_speak not available:', err)
+        } finally {
+            loading = false
+        }
+    }
+
+    function onKeyDown(e: KeyboardEvent) {
+        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+            e.preventDefault()
+            playCassie()
+        }
+    }
 
 </script>
 
@@ -12,17 +42,17 @@
     </div>
 
     <div class="body">
-        <textarea class="textarea" bind:value={inputText} placeholder="(Placeholder)" onkeydown={undefined} rows="3" aria-label="C.A.S.S.I.E Announcement text"></textarea>
+        <textarea class="textarea" bind:value={inputText} placeholder="(Placeholder)" onkeydown={onKeyDown} rows="3" aria-label="C.A.S.S.I.E Announcement text"></textarea>
         <div class="preset-row">
             <span class="preset-label">(Presets)</span>
             <div class="chips">
                 <!-- TODO: {#each for each preset} -->
-                <button class="chip" onclick={() => {}} aria-label="Preset: (Preset Label)"></button> <!-- TODO: Retrieve data -->
+                <button class="chip" onclick={() => setPreset('test')} aria-label="Preset: (Preset Label)"></button> <!-- TODO: Retrieve data -->
             </div>
         </div>
         <div class="action-row">
-            <button class="play-btn" onclick={() => {}} disabled={undefined} aria-label="(Cassie play label)">
-                <i class="ti " aria-hidden="true"></i>
+            <button class="play-btn" onclick={playCassie} disabled={!inputText.trim() || loading} aria-label={undefined}>
+                <i class="ti {loading ? 'ti-loader-2 spin' : 'ti-wave-square'}" aria-hidden="true"></i>
                 (Cassie play)
             </button>
             <span class="hint">(Cassie Hint)</span>

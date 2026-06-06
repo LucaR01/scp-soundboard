@@ -1,24 +1,94 @@
 <script lang="ts">
-    function toggleRecord() {
 
-    }
+    import {app} from "$lib/stores/state.svelte";
+    import {intercomExport, intercomProcess, startRecording, stopRecording} from "$lib/utils/commands";
 
-    function importFile() {
-
-    }
-
-
-    function playProcessed() {
-
-    }
-
-
-    function downloadWav() {
-
-    }
-
+    let effectsOn = $state<boolean[]>([true, true, false, true, false, true])
     function toggleEffect() {
 
+    }
+
+    let sourceHint = $state<string | null>(null)
+    let isRecording = $state(false)
+    let waveHeights = $state<number[]>(Array(20).fill(5))
+    let waveTimer: ReturnType<typeof setInterval> | null = null
+    let processing = $state(false)
+
+    async function importFile() {
+        try {
+            const { open } = await import('@tauri-apps/plugin-dialog')
+            const path = await open({filters: [{ name: 'Audio', extensions: ['wav', 'ogg', 'mp3', 'flac'] }],})
+            if (path) {
+                sourceHint = (path as string).split('/').pop() ?? 'imported file'
+                waveHeights = Array.from({ length: 20 }, () => Math.random() * 22 + 4) //TODO: Magic numbers
+            }
+        } catch (err) {
+            console.warn('[IntercomPanel] file dialog not available:', err)
+            sourceHint = 'demo.wav (simulated)'
+            waveHeights = Array.from({length: 20}, () => Math.random() * 22 + 4)
+        }
+    }
+
+
+    async function playProcessed() {
+        if (!sourceHint || processing) return
+        processing = true
+        app.subtitle.show('[intercom processing - DSP pipeline active]', 5000) //TODO: 5000 Magic Number
+        try {
+            await intercomProcess(effectsOn, app.volume / 100) //TODO: 100 Magic Number
+        } catch (err) {
+            console.warn('[IntercomPanel] intercom_process not available:', err)
+        } finally {
+            processing = false
+        }
+    }
+
+
+    async function downloadWav() {
+        if (!sourceHint || processing) return
+
+        try {
+            await intercomExport()
+        } catch (err) {
+            console.warn('[IntercomPanel] intercom_export not available:', err)
+        }
+    }
+
+    function startWave() {
+        waveTimer = setInterval(() => {
+            waveHeights = waveHeights.map(() => Math.random() * 26 + 4) //TODO: Magic numbers
+        }, 110) //TODO: Magic number
+    }
+
+    function stopWave() {
+        if (waveTimer) {
+            clearInterval(waveTimer)
+            waveTimer = null
+        }
+        waveHeights = Array(20).fill(5) //TODO: Magic numbers
+    }
+
+    async function toggleRecord() {
+        if (isRecording) {
+            isRecording = false
+            stopWave()
+            sourceHint = 'recording ready'
+
+            try {
+                await stopRecording()
+            } catch (err) {
+                console.warn('[IntercomPanel] stop_recording not available:', err)
+            }
+        } else {
+            isRecording = true
+            sourceHint = 'recording...'
+            startWave()
+            try {
+                await startRecording()
+            } catch (err) {
+                console.warn('[IntercomPanel] star_recording not available:', err)
+            }
+        }
     }
 </script>
 
@@ -32,7 +102,7 @@
         <div class="left-col">
             <div class="source-card">
                 <div class="card-title">(Source title)</div>
-                <button class="action-btn" class:recording={undefined} onclick={toggleRecord} aria-label="(Record | Stop Recording)">
+                <button class="action-btn" class:recording={isRecording} onclick={toggleRecord} aria-label="(Record | Stop Recording)">
                     <i class="ti ti-record" aria-hidden="true"></i>
                     Record
                 </button>
@@ -42,19 +112,20 @@
                 </button>
 
                 <div class="waveform" aria-hidden="true">
-                    <!-- TODO: {#each} -->
-                    <div class="bar" class:active={undefined}></div>
+                    {#each waveHeights as h, i}
+                        <div class="bar" class:active={isRecording || !!sourceHint} style:height="{h}px"></div>
+                    {/each}
                 </div>
 
                 <div class="source-hint">(Source)</div>
             </div>
 
             <div class="bottom-btns">
-                <button class="action-btn primary" onclick={playProcessed} disabled={undefined} aria-label="Play processed">
+                <button class="action-btn primary" onclick={playProcessed} disabled={!sourceHint || processing} aria-label="Play processed">
                     <i class="ti processed"></i>
                     Play processed
                 </button>
-                <button class="action-btn" onclick={downloadWav} disabled={undefined} aria-label="Download">
+                <button class="action-btn" onclick={downloadWav} disabled={!sourceHint || processing} aria-label="Download">
                     <i class="ti ti-download" aria-hidden="true"></i>
                     Download
                 </button>
@@ -69,7 +140,7 @@
                     <div class="eff-name">(Effect Name)</div>
                     <div class="eff-detail">(Effect Detail)</div>
                 </div>
-                <button class="toggle" class:on={undefined} onclick={() => toggleEffect()} role="switch" aria-checked={undefined} aria-label="(Effect Name): ">
+                <button class="toggle" class:on={effectsOn[0]} onclick={() => toggleEffect()} role="switch" aria-checked={undefined} aria-label="(Effect Name): "> <!-- TODO: Update effectsOn[0] to [i] -->
                     <div class="knob"></div>
                 </button>
             </div>

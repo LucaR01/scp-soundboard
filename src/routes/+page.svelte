@@ -15,31 +15,31 @@
 <!-- TODO: Instead of using an if for each tab, I could loop them and write this just once? But SoundPanel needs different section so I'd still need an if for each -->
 {#if app.activeTab === Tab.Scp}
     <div id="panel-scp" role="tabpanel" aria-labelledby="tab-scp">
-        <SoundPanel section={scpSection} /> <!-- TODO: Add section -->
+        <SoundPanel section={scpSection} />
     </div>
 {:else if app.activeTab === Tab.Mtf}
     <div id="panel-mtf" role="tabpanel" aria-labelledby="tab-mtf">
-        <SoundPanel section={mtfSection} /> <!-- TODO: Add section -->
+        <SoundPanel section={mtfSection} />
     </div>
 
 {:else if app.activeTab === Tab.Chaos}
     <div id="panel-chaos" role="tabpanel" aria-labelledby="tab-chaos">
-        <SoundPanel section={chaosSection} /> <!-- TODO: Add section -->
+        <SoundPanel section={chaosSection} />
     </div>
 
 {:else if app.activeTab === Tab.Cassie}
     <div id="panel-cassie" role="tabpanel" aria-labelledby="tab-cassie">
-        <CassiePanel /> <!-- TODO: Add section -->
+        <CassiePanel />
     </div>
 
 {:else if app.activeTab === Tab.Intercom}
     <div id="panel-intercom" role="tabpanel" aria-labelledby="tab-intercom">
-        <IntercomPanel /> <!-- TODO: Add section -->
+        <IntercomPanel />
     </div>
 
 {:else if app.activeTab === Tab.Settings}
     <div id="panel-settings" role="tabpanel" aria-labelledby="tab-settings">
-        <SettingsPanel /> <!-- TODO: Add section -->
+        <SettingsPanel /> 
     </div>
 {/if}
 

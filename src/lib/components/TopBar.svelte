@@ -3,12 +3,9 @@
     import * as m from '$src/paraglide/messages.js';
     import { app } from '$lib/stores/state.svelte';
     import {Language} from "$lib/stores/state.svelte";
-    import {setLocale} from "$src/paraglide/runtime";
+    import {getLocale, setLocale} from "$src/paraglide/runtime";
 
-    function setLanguage(language: Language) {
-        setLocale(language)
-        app.setLanguage(language)
-    }
+    // const locale = $derived(app.language) //TODO: Remove
 </script>
 
 <header class="topbar">
@@ -21,8 +18,8 @@
     </div>
 
     <div class="controls">
-        <button class="pill" class:active={app.language === Language.English} onclick={() => setLanguage(Language.English)} aria-label="Switch to English">EN</button>
-        <button class="pill" class:active={app.language === Language.Italian} onclick={() => setLanguage(Language.Italian)} aria-label="Passa all'italiano">IT</button>
+        <button class="pill" class:active={getLocale() === Language.English} onclick={() => setLocale(Language.English)} aria-label="Switch to English">EN</button>
+        <button class="pill" class:active={getLocale() === Language.Italian} onclick={() => setLocale(Language.Italian)} aria-label="Passa all'italiano">IT</button>
     </div>
 </header>
 

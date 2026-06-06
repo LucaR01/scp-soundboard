@@ -13,7 +13,6 @@
     ]
 </script>
 
-<!-- TODO: Uncomment, remove undefined and implement functions -->
 <nav class="tabs" role="tablist" aria-label="Sections">
     {#each TABS as tab}
         <button class="tab {tab.accent}" class:active={app.activeTab === tab.id} onclick={() => app.setTab(tab.id)} role="tab" aria-selected={app.activeTab === tab.id} aria-controls="panel-{tab.id}">

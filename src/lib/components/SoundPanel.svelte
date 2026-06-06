@@ -1,6 +1,8 @@
 <script lang="ts">
     import * as m from '../../paraglide/messages.js';
     import type {Section} from "$lib/types/sounds";
+    import {app} from "$lib/stores/state.svelte";
+    import {playSound} from "$lib/utils/commands";
 
     const { section }: { section: Section} = $props()
 
@@ -8,7 +10,24 @@
     let playTimer: ReturnType<typeof setTimeout> | null = null
 
     async function play(key: string, subtitle: string) {
-        //TODO:
+        if (playTimer) {
+            clearTimeout(playTimer)
+        }
+        playingKey = key
+        app.subtitle.show(subtitle)
+
+        try {
+            /* await invoke<void>('play_sound', {
+                section: section.id,
+                key,
+                volume: app.volume / 100,
+            }) */ //TODO: Remove use function in commands.ts instead
+            await playSound(section.id, key, app.volume / 100) //TODO: That 100 like a magic number
+        } catch (err) {
+            console.warn('[SoundPanel] play_sound not available:', err)
+        }
+
+        playTimer = setTimeout(() => { playingKey = null }, 5500) //TODO: That 5500 like a magic number
     }
 </script>
 
@@ -25,7 +44,7 @@
 
     <div class="grid">
         {#each section.sounds as sound (sound.key)}
-        <button class="sbtn " class:playing={playingKey === sound.key} onclick={() => play(sound.key, sound.subtitle)} aria-pressed={playingKey === sound.key} aria-label="{sound.label} — {sound.description}">
+        <button class="sbtn {section.accentClass}" class:playing={playingKey === sound.key} onclick={() => play(sound.key, sound.subtitle)} aria-pressed={playingKey === sound.key} aria-label="{sound.label} — {sound.description}">
             <span class="lbl">
                 <i class="ti {sound.icon}" style="font-size: 13px" aria-hidden="true"></i>
                 {sound.label}

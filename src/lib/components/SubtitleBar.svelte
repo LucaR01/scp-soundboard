@@ -1,20 +1,23 @@
 <script lang="ts">
-    function onVolumeInput() {
-        //TODO:
+    import {app} from "$lib/stores/state.svelte";
+
+    function onVolumeInput(e: Event) {
+        app.setVolume(Number((e.target as HTMLInputElement).value))
     }
 </script>
 
 <div class="subtitle-bar" role="status" aria-live="polite" aria-atomic="true">
     <span class="sub-label" aria-hidden="true">(Subtitle Label)</span> <!-- TODO: Retrieve from variable -->
-    <!-- TODO: {#if show subtitle} -->
-    <span class="sub-text" class:active={undefined}>(Subtitle text)</span>
-    <!-- TODO: {:else} -->
-    <span class="sub-text">—</span>
+    {#if app.showSubtitles}
+        <span class="sub-text" class:active={app.subtitle.active ? app.subtitle.text : '— awaiting playback —'}>(Subtitle text)</span>
+    {:else}
+        <span class="sub-text">—</span>
+    {/if}
 
     <div class="vol-row" aria-label="Volume">
         <i class="ti ti-volume" aria-hidden="true"></i>
         <input type="range" min="0" max="100" step="1" value="(Volume)" oninput={onVolumeInput} aria-label="Master Volume" class="vol-slider">
-        <span>(App Volume%)</span> <!-- TODO: Retrieve data -->
+        <span>(App Volume)%</span> <!-- TODO: Retrieve data -->
     </div>
 </div>
 

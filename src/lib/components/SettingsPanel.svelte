@@ -1,5 +1,24 @@
 <script lang="ts">
+    import {app, Language, Theme} from "$lib/stores/state.svelte";
+    import {getLocale, setLocale} from "$src/paraglide/runtime";
 
+    const THEMES: Theme[] = [ Theme.Amber, Theme.Phosphor, Theme.Cobalt ]
+
+    function onVolumeInput(e: Event) {
+        app.setVolume(Number((e.target as HTMLInputElement).value))
+    }
+
+    async function browseAssetFolder() {
+        try {
+            const { open } = await import('@tauri-apps/plugin-dialog')
+            const path = await open({ directory: true })
+            if (path) {
+                app.assetFolder = path as string
+            }
+        } catch(err) {
+            console.warn('[SettingsPanel] dialog not available', err)
+        }
+    }
 </script>
 
 <div class="panel">
@@ -15,8 +34,8 @@
                 <span class="row-desc">(Settings Volume Desc)</span>
             </div>
             <div class="row-control vol-row">
-                <i class="ti ti-volume" aria-hidden="true"></i> <!-- TODO: Add Style -->
-                <input type="range" min="0" max="100" step="1" value="(App Volume)" oninput={undefined} aria-label="(Volume Settings)" class="vol-slider">
+                <i class="ti ti-volume" style="font-size:16px;color:var(--text-sec)" aria-hidden="true"></i>
+                <input type="range" min="0" max="100" step="1" value="(App Volume)" oninput={onVolumeInput} aria-label="(Volume Settings)" class="vol-slider">
                 <span class="vol-label">(App Volume)%</span>
             </div>
         </div>
@@ -27,8 +46,8 @@
                 <span class="row-desc">(Settings Language Description)</span>
             </div>
             <div class="btn-group">
-                <button class="gbtn" class:active={undefined} onclick={() => undefined}>(Settings English)</button>
-                <button class="gbtn" class:active={undefined} onclick={() => undefined}>(Settings Italian)</button>
+                <button class="gbtn" class:active={getLocale() === Language.English} onclick={() => setLocale(Language.English)}>(Settings English)</button>
+                <button class="gbtn" class:active={getLocale() === Language.Italian} onclick={() => setLocale(Language.Italian)}>(Settings Italian)</button>
             </div>
         </div>
 
@@ -38,10 +57,21 @@
                 <span class="row-desc">(Settings Theme Description)</span>
             </div>
             <div class="btn-group">
-                <!-- TODO: {#each theme} -->
-                <button class="gbtn theme-btn theme-{undefined}" class:active={undefined} onclick={() => undefined}>(Theme[i])</button>
-                <!-- TODO {/each} -->
+                {#each THEMES as theme}
+                    <button class="gbtn theme-btn theme-{theme}" class:active={app.theme === theme} onclick={() => app.setTheme(theme)}>{theme}</button> <!-- TODO: Update -->
+                {/each}
             </div>
+        </div>
+
+        <div class="row">
+            <div class="row-info">
+                <span class="row-name">(Asset Folder)</span>
+                <span class="row-desc">(Asset Folder Description)</span>
+            </div>
+            <button class="action-btn" onclick={browseAssetFolder}>
+                <i class="ti ti-folder-open" aria-hidden="true"></i>
+                (Browser Asset Folder)
+            </button>
         </div>
 
         <div class="row">
@@ -49,7 +79,7 @@
                 <span class="row-name">(Settings Subtitle)</span>
                 <span class="row-desc">(Settings Subtitle Description)</span>
             </div>
-            <button class="toggle" class:on={undefined} onclick={() => undefined} role="switch" aria-checked={undefined} aria-label={undefined}>
+            <button class="toggle" class:on={app.showSubtitles} onclick={() => app.showSubtitles = !app.showSubtitles} role="switch" aria-checked={app.showSubtitles} aria-label="Show Subtitles">
                 <div class="knob"></div>
             </button>
         </div>

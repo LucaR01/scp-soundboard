@@ -1,3 +1,6 @@
+import {getLocale, setLocale} from "$src/paraglide/runtime";
+import {log} from "$lib/utils/logger";
+
 export enum Tab {
     Scp= 'scp',
     Mtf = 'mtf',
@@ -43,7 +46,7 @@ class SubtitleState {
 
 class AppState {
     activeTab = $state<Tab>(Tab.Scp)
-    language = $state<Language>(Language.English)
+    //language = $state<Language>(Language.English)
     theme = $state<Theme>(Theme.Amber)
     volume = $state(50)
     showSubtitles = $state(true)
@@ -54,7 +57,13 @@ class AppState {
     playing = $state<string | null>(null)
 
     setTab(tab: Tab) { this.activeTab = tab }
-    setLanguage(language: Language) { this.language = language }
+    /*setLanguage(language: Language) {
+        this.language = language
+        setLocale(language)
+        log(`language: ${language}`)
+        log(`getLocale(): ${getLocale()}`)
+        log(`this.language: ${this.language}`)
+    }*/
     setTheme(theme: Theme) { this.theme = theme }
     setVolume(volume: number) { this.volume = Math.max(0, Math.min(100, volume)) }
 }
