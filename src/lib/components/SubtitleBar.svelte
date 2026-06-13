@@ -7,9 +7,9 @@
 </script>
 
 <div class="subtitle-bar" role="status" aria-live="polite" aria-atomic="true">
-    <span class="sub-label" aria-hidden="true">(Subtitle Label)</span> <!-- TODO: Retrieve from variable -->
+    <span class="sub-label" aria-hidden="true">{app.subtitle.active ? "Captions" : "Closed Captions"}</span> <!-- TODO: Retrieve from variable -->
     {#if app.showSubtitles}
-        <span class="sub-text" class:active={app.subtitle.active ? app.subtitle.text : '— awaiting playback —'}>(Subtitle text)</span>
+        <span class="sub-text" class:active={app.subtitle.active}>{app.subtitle.text}</span>
     {:else}
         <span class="sub-text">—</span>
     {/if}
@@ -17,7 +17,7 @@
     <div class="vol-row" aria-label="Volume">
         <i class="ti ti-volume" aria-hidden="true"></i>
         <input type="range" min="0" max="100" step="1" value="(Volume)" oninput={onVolumeInput} aria-label="Master Volume" class="vol-slider">
-        <span>(App Volume)%</span> <!-- TODO: Retrieve data -->
+        <span>{app.volume}%</span>
     </div>
 </div>
 

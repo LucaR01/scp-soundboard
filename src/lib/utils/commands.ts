@@ -1,7 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 
-export const playSound = (section: string, key: string, volume: number) =>
-    invoke<void>('play_sound', { section, key, volume})
+export const playSound = (game: string, section: string, key: string, fileName: string, volume: number, seconds?: number, extension?: string) =>
+    invoke<number>('play_sound', { game, section, key, fileName, volume, seconds, extension})
 
 export const cassieSpeak = (text: string, volume: number) => invoke<void>('cassie_speak', { text, volume })
 

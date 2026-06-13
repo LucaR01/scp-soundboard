@@ -1,20 +1,42 @@
 <script lang="ts">
     import * as m from '../../paraglide/messages.js';
-    import type {Section} from "$lib/types/sounds";
+    import type {Section, SoundEntry} from "$lib/types/sounds";
     import {app} from "$lib/stores/state.svelte";
     import {playSound} from "$lib/utils/commands";
+    import ErrorAlert from "$components/ErrorAlert.svelte";
+    import {error} from "@sveltejs/kit";
+    import {log} from "$lib/utils/logger";
 
     const { section }: { section: Section} = $props()
 
     let playingKey = $state<string | null>(null)
     let playTimer: ReturnType<typeof setTimeout> | null = null
+    let uiError = $state<string | null>(null)
+    let errorTimer: ReturnType<typeof setTimeout> | null = null
 
-    async function play(key: string, subtitle: string) {
+    //TODO: Remove
+    /*function clearAlert() {
+        uiError = null
+        if (errorTimer) {
+            clearTimeout(errorTimer)
+            errorTimer = null
+        }
+    }*/
+
+    async function play(entityId: string, sound: SoundEntry) {
         if (playTimer) {
             clearTimeout(playTimer)
         }
-        playingKey = key
-        app.subtitle.show(subtitle)
+
+        uiError = null //clearAlert()
+        playingKey = sound.key
+
+        app.subtitle.clear()
+        app.subtitle.text = sound.subtitle
+        app.subtitle.active = true
+        //app.subtitle.show(sound.subtitle, 60000)
+
+        const startTime = performance.now()
 
         try {
             /* await invoke<void>('play_sound', {
@@ -22,14 +44,27 @@
                 key,
                 volume: app.volume / 100,
             }) */ //TODO: Remove use function in commands.ts instead
-            await playSound(section.id, key, app.volume / 100) //TODO: That 100 like a magic number
+            app.subtitle.text = sound.subtitle
+            const durationMs = await playSound(section.game, section.id, entityId, sound.fileName, app.volume / 100) //TODO: That 100 like a magic number
+            log(`durationMs: ${durationMs}`)
+
+            //app.subtitle.clear() //app.subtitle.show(sound.subtitle)
+            playTimer = setTimeout(() => { playingKey = null; app.subtitle.clear() }, durationMs) //TODO: That 5500 like a magic number
         } catch (err) {
+            uiError = String(err)
+            playingKey = null
+            //app.subtitle.clear()
+            // errorTimer = setTimeout(() => { uiError = null }, 5000) //TODO: Remove
             console.warn('[SoundPanel] play_sound not available:', err)
         }
 
-        playTimer = setTimeout(() => { playingKey = null }, 5500) //TODO: That 5500 like a magic number
+        // playTimer = setTimeout(() => { playingKey = null }, 5500) //TODO: That 5500 like a magic number
     }
 </script>
+
+{#if uiError}
+    <ErrorAlert message={uiError} onclose={() => uiError = null} autoClose={true} displayTime={6000} />
+{/if}
 
 <div class="notice" role="alert">
     <i class="ti ti-alert-triangle" style="font-size:14px;flex-shrink:0;margin-top:1px" aria-hidden="true"></i>
@@ -43,14 +78,16 @@
     </div>
 
     <div class="grid">
-        {#each section.sounds as sound (sound.key)}
-        <button class="sbtn {section.accentClass}" class:playing={playingKey === sound.key} onclick={() => play(sound.key, sound.subtitle)} aria-pressed={playingKey === sound.key} aria-label="{sound.label} — {sound.description}">
+        {#each section.entities as entity}
+            {#each entity.sounds as sound}
+        <button class="sbtn {section.accentClass}" class:playing={playingKey === sound.key} onclick={() => play(entity.id, sound)} aria-pressed={playingKey === sound.key} aria-label="{sound.label} — {entity.description}">
             <span class="lbl">
-                <i class="ti {sound.icon}" style="font-size: 13px" aria-hidden="true"></i>
-                {sound.label}
+                <i class="ti {entity.icon}" style="font-size: 13px" aria-hidden="true"></i>
+                {entity.label}
             </span>
-            <span class="desc">{sound.description}</span>
+            <span class="desc">{sound.label}</span>
         </button>
+            {/each}
         {/each}
     </div>
 </div>
