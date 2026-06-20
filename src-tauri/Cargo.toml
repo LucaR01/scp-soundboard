@@ -24,4 +24,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 rodio = "0.22.2"
 cpal = "0.18.1"
+tauri-plugin-store = "2.4.3"
+# tts = "0.26.3" # There is a bug and build failure from this
+espeak-ng = "0.1.2"
 

@@ -6,6 +6,7 @@
     import {getLocale, setLocale} from "$src/paraglide/runtime";
 
     // const locale = $derived(app.language) //TODO: Remove
+    const currentLanguage = $derived(app.language)
 </script>
 
 <header class="topbar">
@@ -18,8 +19,8 @@
     </div>
 
     <div class="controls">
-        <button class="pill" class:active={getLocale() === Language.English} onclick={() => setLocale(Language.English)} aria-label="Switch to English">EN</button>
-        <button class="pill" class:active={getLocale() === Language.Italian} onclick={() => setLocale(Language.Italian)} aria-label="Passa all'italiano">IT</button>
+        <button class="pill" class:active={app.language === Language.English} onclick={() => app.language = Language.English} aria-label="Switch to English">EN</button>
+        <button class="pill" class:active={app.language === Language.Italian} onclick={() => app.language = Language.Italian} aria-label="Passa all'italiano">IT</button>
     </div>
 </header>
 

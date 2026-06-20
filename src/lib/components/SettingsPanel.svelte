@@ -5,7 +5,8 @@
     const THEMES: Theme[] = [ Theme.Amber, Theme.Phosphor, Theme.Cobalt ]
 
     function onVolumeInput(e: Event) {
-        app.setVolume(Number((e.target as HTMLInputElement).value))
+        //app.setVolume(Number((e.target as HTMLInputElement).value))
+        app.volume = Number((e.target as HTMLInputElement).value);
     }
 
     async function browseAssetFolder() {
@@ -36,18 +37,18 @@
             <div class="row-control vol-row">
                 <i class="ti ti-volume" style="font-size:16px;color:var(--text-sec)" aria-hidden="true"></i>
                 <input type="range" min="0" max="100" step="1" value="(App Volume)" oninput={onVolumeInput} aria-label="(Volume Settings)" class="vol-slider">
-                <span class="vol-label">(App Volume)%</span>
+                <span class="vol-label">{app.volume}%</span>
             </div>
         </div>
 
         <div class="row">
             <div class="row-info">
-                <span class="row-name">(Settings Language)</span>
+                <span class="row-name">{app.language}</span>
                 <span class="row-desc">(Settings Language Description)</span>
             </div>
             <div class="btn-group">
-                <button class="gbtn" class:active={getLocale() === Language.English} onclick={() => setLocale(Language.English)}>(Settings English)</button>
-                <button class="gbtn" class:active={getLocale() === Language.Italian} onclick={() => setLocale(Language.Italian)}>(Settings Italian)</button>
+                <button class="gbtn" class:active={app.language === Language.English} onclick={() => app.language = Language.English}>(Settings English)</button>
+                <button class="gbtn" class:active={app.language === Language.Italian} onclick={() => app.language = Language.Italian}>(Settings Italian)</button>
             </div>
         </div>
 
@@ -58,7 +59,7 @@
             </div>
             <div class="btn-group">
                 {#each THEMES as theme}
-                    <button class="gbtn theme-btn theme-{theme}" class:active={app.theme === theme} onclick={() => app.setTheme(theme)}>{theme}</button> <!-- TODO: Update -->
+                    <button class="gbtn theme-btn theme-{theme}" class:active={app.theme === theme} onclick={() => app.theme = theme}>{theme}</button>
                 {/each}
             </div>
         </div>

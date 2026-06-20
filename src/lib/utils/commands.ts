@@ -9,6 +9,8 @@ export const intercomProcess = (effects: boolean[], volume: number) => invoke<vo
 
 export const intercomExport = () => invoke<void>('intercom_export')
 
+export const recording = () => invoke<void>('recording')
+
 export const startRecording = () => invoke<void>('start_recording')
 
 export const stopRecording = () => invoke<void>('stop_recording')

@@ -15,7 +15,7 @@
 
 <nav class="tabs" role="tablist" aria-label="Sections">
     {#each TABS as tab}
-        <button class="tab {tab.accent}" class:active={app.activeTab === tab.id} onclick={() => app.setTab(tab.id)} role="tab" aria-selected={app.activeTab === tab.id} aria-controls="panel-{tab.id}">
+        <button class="tab {tab.accent}" class:active={app.activeTab === tab.id} onclick={() => app.activeTab = tab.id} role="tab" aria-selected={app.activeTab === tab.id} aria-controls="panel-{tab.id}">
             <i class="ti {tab.icon}" aria-hidden="true"></i>
             {tab.labelKey}
         </button>

@@ -5,6 +5,7 @@
     import SubtitleBar from "$lib/components/SubtitleBar.svelte"
     import {app, Tab} from "$lib/stores/state.svelte"
     import {initShortcuts} from "$lib/utils/shortcuts";
+    import {onMount} from "svelte";
 
     let { children } = $props()
 
@@ -15,8 +16,13 @@
     })
 
     $effect(initShortcuts)
+
+    onMount(() => {
+        app.init();
+    })
 </script>
 
+<!-- {#key app.language} --> <!-- TODO: Remove @key -->
 <div class="layout">
     <TopBar />
     <TabBar />
@@ -26,6 +32,7 @@
     </main>
     <SubtitleBar />
 </div>
+<!-- {/key} -->
 
 <style>
     .layout {

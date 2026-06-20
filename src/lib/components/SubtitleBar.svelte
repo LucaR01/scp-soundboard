@@ -2,7 +2,7 @@
     import {app} from "$lib/stores/state.svelte";
 
     function onVolumeInput(e: Event) {
-        app.setVolume(Number((e.target as HTMLInputElement).value))
+        app.volume = Number((e.target as HTMLInputElement).value)
     }
 </script>
 

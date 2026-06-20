@@ -1,7 +1,7 @@
 <script lang="ts">
 
     import {app} from "$lib/stores/state.svelte";
-    import {intercomExport, intercomProcess, startRecording, stopRecording} from "$lib/utils/commands";
+    import {intercomExport, intercomProcess, recording, startRecording, stopRecording} from "$lib/utils/commands";
 
     let effectsOn = $state<boolean[]>([true, true, false, true, false, true])
     function toggleEffect() {
@@ -84,7 +84,8 @@
             sourceHint = 'recording...'
             startWave()
             try {
-                await startRecording()
+                //await startRecording()
+                await recording();
             } catch (err) {
                 console.warn('[IntercomPanel] star_recording not available:', err)
             }
