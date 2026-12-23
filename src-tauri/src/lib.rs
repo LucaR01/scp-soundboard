@@ -14,6 +14,8 @@ fn greet(name: &str) -> String {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_store::Builder::new().build())
+        .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![greet, audio::play_sound, recording::recording, cassie::cassie_speak])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
